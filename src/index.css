@@ -1,0 +1,24 @@
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@theme {
+  --animate-pulso-prediccion: pulso-prediccion 2.5s ease-out infinite;
+  --animate-brillo-boton: brillo-boton 16.29s linear infinite;
+  --animate-destello-estrella: destello-estrella 3.6s ease-in-out infinite;
+
+  @keyframes pulso-prediccion {
+    from { transform: scale(.05); opacity: .8; }
+    to { transform: scale(1); opacity: 0; }
+  }
+
+  @keyframes brillo-boton {
+    from { stroke-dashoffset: 0; }
+    to { stroke-dashoffset: -100; }
+  }
+
+  @keyframes destello-estrella {
+    0%, 100% { opacity: .12; }
+    50% { opacity: .65; }
+  }
+}
