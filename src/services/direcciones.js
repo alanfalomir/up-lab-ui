@@ -1,10 +1,10 @@
-export async function buscarDirecciones(direccion, signal) {
+async function consultarDirecciones(ruta, cuerpo, signal) {
   let respuesta
   try {
-    respuesta = await fetch('/geocode', {
+    respuesta = await fetch(ruta, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ direccion }),
+      body: JSON.stringify(cuerpo),
       signal,
     })
   } catch (error) {
@@ -24,13 +24,29 @@ export async function buscarDirecciones(direccion, signal) {
     throw new Error('La API devolvió una respuesta inválida.')
   }
   if (!respuesta.ok) throw new Error(datos.error || `La API respondió con error (${respuesta.status}).`)
-  if (!Array.isArray(datos.resultados) || datos.resultados.length > 5 ||
-      !datos.resultados.every((punto) =>
-        punto && typeof punto.direccion === 'string' && punto.direccion.trim() &&
-        typeof punto.municipio === 'string' && typeof punto.estado === 'string' &&
-        Number.isFinite(punto.latitude) && punto.latitude >= -90 && punto.latitude <= 90 &&
-        Number.isFinite(punto.longitude) && punto.longitude >= -180 && punto.longitude <= 180)) {
+  return datos
+}
+
+function direccionValida(punto) {
+  return punto && typeof punto.direccion === 'string' && punto.direccion.trim() &&
+    typeof punto.municipio === 'string' && typeof punto.estado === 'string' &&
+    Number.isFinite(punto.latitude) && punto.latitude >= -90 && punto.latitude <= 90 &&
+    Number.isFinite(punto.longitude) && punto.longitude >= -180 && punto.longitude <= 180
+}
+
+export async function buscarDirecciones(direccion, signal) {
+  const datos = await consultarDirecciones('/geocode', { direccion }, signal)
+  if (!Array.isArray(datos.resultados) || datos.resultados.length > 5 || !datos.resultados.every(direccionValida)) {
     throw new Error('La API devolvió una respuesta inválida.')
   }
   return datos.resultados
+}
+
+export async function buscarDireccionCercana(coordenadas, signal) {
+  const datos = await consultarDirecciones('/geocode/reverse', coordenadas, signal)
+  if (datos.resultado !== null &&
+      (!direccionValida(datos.resultado) || !Number.isFinite(datos.resultado.distancia_m) || datos.resultado.distancia_m < 0)) {
+    throw new Error('La API devolvió una respuesta inválida.')
+  }
+  return datos.resultado
 }

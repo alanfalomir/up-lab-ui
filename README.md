@@ -46,7 +46,10 @@ npm run build
 La predicción procede del punto precalculado más cercano, siempre que esté a
 75 m o menos. La cobertura depende del índice publicado y el resultado es una
 estimación, no una garantía de rentabilidad. Después de consultar, el resultado
-se muestra sobre el mapa. El círculo del mapa representa el
+se muestra sobre el mapa. El botón «Ver la dirección» abre una ventana con la
+dirección indexada más cercana al punto de predicción, si existe una a 100 m o menos;
+es una referencia aproximada y puede diferir de la ubicación seleccionada.
+Esta búsqueda también requiere el índice `geocoder_mexico`. El círculo del mapa representa el
 radio máximo alrededor del punto de predicción encontrado, no la cobertura total
 de todos los puntos. En pantallas estrechas, la leyenda aparece arriba del mapa
 y el resultado en su parte inferior.
@@ -57,6 +60,6 @@ del mapa a Esri sin clave; consulta las condiciones de uso de
 condiciones de [World Dark Gray Canvas](https://goto.arcgisonline.com/maps/World_Dark_Gray_Base), antes de publicar la app.
 
 El proxy es solo para desarrollo. En producción, sirve la aplicación y
-redirige `/predict`, `/geocode` y `/health` a Flask desde el mismo origen. Para una API en
+redirige `/predict`, `/geocode` (incluido `/geocode/reverse`) y `/health` a Flask desde el mismo origen. Para una API en
 otro origen habría que configurar CORS y adaptar la URL utilizada por el cliente.
 # up-lab-ui
